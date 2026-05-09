@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LighDashboard - Gestão Financeira</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-body: #020617;
+            --surface: #0f172a;
+            --surface-hover: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            --border: rgba(255,255,255,0.06);
+            --input-bg: #0a0f1a;
+            --primary: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --primary-light: rgba(99, 102, 241, 0.12);
+            --success: #10b981;
+            --success-light: rgba(16, 185, 129, 0.12);
+            --danger: #f43f5e;
+            --danger-light: rgba(244, 63, 94, 0.12);
+            --warning: #f59e0b;
+            --warning-light: rgba(245, 158, 11, 0.12);
+            --font-primary: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 12px 30px rgba(0,0,0,0.5);
+            --sidebar-width: 260px;
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255,255,255,0.05);
+        }
+
+        /* TEMA FULL BLACK */
+        .theme-full-black {
+            --bg-body: #000000;
+            --surface: #080808;
+            --surface-hover: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #606060;
+            --border: rgba(255,255,255,0.06);
+            --input-bg: #0a0a0a;
+            --primary: #888888;
+            --primary-gradient: linear-gradient(135deg, #555 0%, #777 100%);
+            --primary-light: rgba(136,136,136,0.12);
+            --glass-bg: rgba(8,8,8,0.9);
+            --glass-border: rgba(255,255,255,0.04);
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.7);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.8);
+            --shadow-lg: 0 12px 30px rgba(0,0,0,0.9);
+        }
+        .theme-full-black .card, .theme-full-black .goal-section, .theme-full-black .stat-card, .theme-full-black .employee-card, .theme-full-black .report-card {
+            background: #0a0a0a !important;
+            border-color: rgba(255,255,255,0.04) !important;
+        }
+        .theme-full-black input, .theme-full-black select, .theme-full-black textarea {
+            background: #000 !important;
+            border-color: rgba(255,255,255,0.06) !important;
+            color: #fff !important;
+        }
+        .theme-full-black .goal-edit-area, .theme-full-black .setting-row {
+            background: #050505 !important;
+            border-color: rgba(255,255,255,0.04) !important;
+        }
+        .theme-full-black .menu-item.active { background: rgba(255,255,255,0.05) !important; color: #ccc !important; }
+        .theme-full-black .transaction-item { background: #050505 !important; border-color: rgba(255,255,255,0.03) !important; }
+        .theme-full-black .modal-content { background: #0a0a0a !important; border-color: rgba(255,255,255,0.06) !important; }
+
+        /* MODO PROFISSIONAL - REFORMULADO */
+        .mode-professional {
+            --font-primary: 'JetBrains Mono', 'Inter', monospace;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-sm: 2px;
+            --radius-md: 3px;
+            --radius-lg: 4px;
+            --radius-full: 2px;
+            --shadow-sm: 0 0 0 1px rgba(0,0,0,0.3);
+            --shadow-md: 0 0 0 1px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+            --shadow-lg: 0 0 0 1px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.4);
+            --glass-bg: rgba(15, 23, 42, 0.95);
+            --glass-border: rgba(255,255,255,0.08);
+        }
+        .mode-professional body { letter-spacing: 0; }
+        .mode-professional .card {
+            border-left: 3px solid var(--primary);
+            border-radius: 2px;
+            background: var(--surface) !important;
+            box-shadow: none;
+        }
+        .mode-professional .card:hover { box-shadow: var(--shadow-md); }
+        .mode-professional .stat-card {
+            border-left: 3px solid var(--border);
+            border-radius: 2px;
+            background: var(--surface) !important;
+        }
+        .mode-professional .stat-card.balance-card { border-left: 3px solid rgba(255,255,255,0.6); }
+        .mode-professional .btn {
+            border-radius: 2px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 10px;
+            padding: 10px 16px;
+            font-weight: 700;
+            box-shadow: none;
+        }
+        .mode-professional .btn:hover { box-shadow: var(--shadow-md); }
+        .mode-professional .logo-icon { border-radius: 2px; }
+        .mode-professional .menu-item { border-radius: 2px; font-size: 11px; letter-spacing: 0.5px; }
+        .mode-professional .menu-item.active { border-left: 3px solid var(--primary); font-weight: 700; }
+        .mode-professional .goal-section { border-radius: 2px; border-left: 3px solid var(--primary); }
+        .mode-professional .goal-edit-area { border-radius: 2px; }
+        .mode-professional .goal-edit-area input { border-radius: 2px; font-family: var(--font-mono); }
+        .mode-professional input, .mode-professional select, .mode-professional textarea {
+            border-radius: 2px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+        .mode-professional .employee-card { border-radius: 2px; border-left: 3px solid transparent; }
+        .mode-professional .employee-card:hover { border-left-color: var(--primary); }
+        .mode-professional .report-card { border-radius: 2px; border-left: 3px solid var(--border); }
+        .mode-professional .transaction-item { border-radius: 2px; }
+        .mode-professional .status-badge { border-radius: 2px; }
+        .mode-professional .month-selector { border-radius: 2px; }
+        .mode-professional .toggle-slider { border-radius: 2px; }
+        .mode-professional .toggle-slider:before { border-radius: 2px; }
+        .mode-professional .goal-bar-bg, .mode-professional .goal-bar-fill { border-radius: 0; }
+        .mode-professional .sidebar { border-right: 2px solid var(--border); }
+        .mode-professional header { border-bottom: 2px solid var(--border); }
+        .mode-professional .card-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .mode-professional .stat-title { letter-spacing: 0.1em; font-size: 10px; }
+        .mode-professional .stat-value { font-size: 28px; font-weight: 800; }
+        .mode-professional .goal-section-header h3 { letter-spacing: 0.5px; }
+        .mode-professional .setting-row { border-radius: 2px; }
+
+        /* MODO VINTAGE - CORRIGIDO */
+        .mode-vintage {
+            --font-primary: 'Playfair Display', 'Georgia', serif;
+            --font-mono: 'Courier New', monospace;
+            --radius-sm: 3px;
+            --radius-md: 5px;
+            --radius-lg: 8px;
+            --radius-full: 3px;
+            --bg-body: #f5f0e8;
+            --surface: #faf7f2;
+            --surface-hover: #e8e0d5;
+            --text-primary: #3d3226;
+            --text-secondary: #6b5e4f;
+            --text-tertiary: #9b8c7a;
+            --border: rgba(139, 119, 90, 0.2);
+            --input-bg: #fffdf9;
+            --primary: #8b5e3c;
+            --primary-gradient: linear-gradient(135deg, #6b3a2a 0%, #8b5e3c 100%);
+            --primary-light: rgba(139, 94, 60, 0.1);
+            --success: #5a7d3a;
+            --success-light: rgba(90, 125, 58, 0.1);
+            --danger: #a04040;
+            --danger-light: rgba(160, 64, 64, 0.1);
+            --warning: #c49a2a;
+            --warning-light: rgba(196, 154, 42, 0.1);
+            --glass-bg: rgba(250, 247, 242, 0.95);
+            --glass-border: rgba(139, 119, 90, 0.15);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .mode-vintage body {
+            background-color: #f5f0e8;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100' height='100' fill='%23f5f0e8'/%3E%3Ccircle cx='50' cy='50' r='0.5' fill='rgba(139,119,90,0.08)'/%3E%3C/svg%3E");
+            background-size: 40px 40px;
+        }
+        .mode-vintage .sidebar {
+            background: linear-gradient(180deg, #f5f0e8 0%, #e8e0d5 100%);
+            border-right: 2px solid #c4a87c;
+        }
+        .mode-vintage .sidebar-header {
+            border-bottom: 2px solid #c4a87c;
+            background: linear-gradient(180deg, #fdfaf5, #f5f0e8);
+        }
+        .mode-vintage .logo-icon {
+            background: #5a3a1a;
+            border-radius: 3px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        .mode-vintage .logo-text {
+            color: #3d3226;
+            -webkit-text-fill-color: #3d3226;
+            background: none;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+        .mode-vintage header {
+            background: linear-gradient(180deg, #fdfaf5, #f5f0e8);
+            border-bottom: 2px solid #c4a87c;
+        }
+        .mode-vintage .menu-item.active {
+            background: rgba(139,94,60,0.1);
+            color: #5a3a1a;
+            border-left: 3px solid #8b5e3c;
+            font-weight: 700;
+        }
+        .mode-vintage .menu-item:hover {
+            background: rgba(139,94,60,0.05);
+            color: #5a3a1a;
+        }
+        .mode-vintage .card, .mode-vintage .goal-section {
+            background: linear-gradient(180deg, #fdfaf5 0%, #f5f0e8 100%) !important;
+            border: 1px solid #c4a87c;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .mode-vintage .card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.5);
+            border-color: #a08050;
+        }
+        .mode-vintage .card-header {
+            border-bottom: 1px solid #c4a87c;
+        }
+        .mode-vintage .card-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #5a3a1a;
+        }
+        .mode-vintage .stat-card {
+            background: linear-gradient(180deg, #fdfaf5, #f5f0e8) !important;
+            border: 1px solid #c4a87c;
+            border-left: 4px solid #8b5e3c;
+        }
+        .mode-vintage .stat-card.balance-card {
+            background: linear-gradient(135deg, #5a3a1a, #8b5e3c) !important;
+            color: #f5f0e8 !important;
+            border-left: 4px solid #c49a2a;
+        }
+        .mode-vintage .stat-card.balance-card .stat-title { color: rgba(245,240,232,0.85) !important; }
+        .mode-vintage .stat-value { font-family: 'Courier New', monospace; }
+        .mode-vintage .stat-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #6b5e4f;
+            letter-spacing: 0.5px;
+        }
+        .mode-vintage input, .mode-vintage select, .mode-vintage textarea {
+            background: #fffdf9;
+            border: 1px solid #c4a87c;
+            color: #3d3226;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .mode-vintage input:focus, .mode-vintage select:focus, .mode-vintage textarea:focus {
+            border-color: #8b5e3c;
+            box-shadow: 0 0 0 3px rgba(139,94,60,0.1);
+        }
+        .mode-vintage .btn {
+            border: 1px solid rgba(139,94,60,0.3);
+            border-radius: 3px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 0.5px;
+        }
+        .mode-vintage .btn-outline {
+            background: #fffdf9;
+            color: #5a3a1a;
+            border-color: #c4a87c;
+        }
+        .mode-vintage .btn-outline:hover {
+            background: #f5f0e8;
+            border-color: #8b5e3c;
+        }
+        .mode-vintage .goal-edit-area {
+            background: #fdfaf5;
+            border: 1px solid #c4a87c;
+        }
+        .mode-vintage .goal-bar-bg { background: #e8e0d5; }
+        .mode-vintage .goal-bar-fill { background: linear-gradient(90deg, #5a7d3a, #7a9d5a); }
+        .mode-vintage .transaction-item {
+            background: #fffdf9;
+            border: 1px solid rgba(196,168,124,0.3);
+        }
+        .mode-vintage .transaction-item:hover {
+            border-color: #c4a87c;
+            background: #fdfaf5;
+        }
+        .mode-vintage .employee-card {
+            background: linear-gradient(180deg, #fdfaf5, #f5f0e8);
+            border: 1px solid #c4a87c;
+        }
+        .mode-vintage .employee-card:hover {
+            border-color: #a08050;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .mode-vintage .report-card {
+            background: linear-gradient(180deg, #fdfaf5, #f5f0e8);
+            border: 1px solid #c4a87c;
+        }
+        .mode-vintage .setting-row {
+            background: #fffdf9;
+            border: 1px solid #c4a87c;
+        }
+        .mode-vintage .modal-content {
+            background: #fdfaf5;
+            border: 2px solid #c4a87c;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+        .mode-vintage .month-selector {
+            background: #fffdf9;
+            border: 1px solid #c4a87c;
+        }
+        .mode-vintage .month-selector button { color: #6b5e4f; }
+        .mode-vintage .month-selector button:hover { color: #5a3a1a; }
+        .mode-vintage .month-selector span { color: #3d3226; font-family: 'Playfair Display', serif; }
+        .mode-vintage .btn-save-goal {
+            background: linear-gradient(135deg, #5a3a1a, #8b5e3c);
+            color: #f5f0e8;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+        .mode-vintage .status-badge { font-family: 'Courier New', monospace; border-radius: 2px; }
+        .mode-vintage .toggle-slider { background: #c4a87c; }
+        .mode-vintage .toggle-slider:before { background: #fffdf9; }
+        .mode-vintage input:checked + .toggle-slider { background: #5a3a1a; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-primary); 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            transition: all 0.4s ease;
+            font-family: var(--font-primary);
+            letter-spacing: -0.01em;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes logoFloat { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-2px) rotate(1deg); } 75% { transform: translateY(2px) rotate(-1deg); } }
+        @keyframes logoBgSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes logoGlow { 0%,100% { box-shadow: 0 0 8px rgba(99,102,241,0.4), 0 0 16px rgba(99,102,241,0.2); } 50% { box-shadow: 0 0 16px rgba(99,102,241,0.7), 0 0 32px rgba(99,102,241,0.4); } }
+        @keyframes subtlePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.01); } }
+        @keyframes shimmer { 0% { background-position: -300% center; } 100% { background-position: 300% center; } }
+        @keyframes slideRight { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .animate-fade { animation: fadeInUp 0.35s ease forwards; }
+        .animate-slide { animation: slideRight 0.35s ease forwards; }
+        .animate-scale { animation: subtlePulse 0.5s ease forwards; }
+
+        #app { width: 100%; height: 100%; display: flex; }
+        
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border); 
+            display: flex; flex-direction: column; z-index: 20; 
+            transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+        }
+        .sidebar-header { 
+            padding: 24px 20px; display: flex; align-items: center; gap: 12px; 
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .logo-icon-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+        .logo-bg {
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: white;
+            animation: logoBgSpin 8s linear infinite;
+            opacity: 0.95;
+            box-shadow: 0 0 12px rgba(255,255,255,0.3);
+        }
+        .logo-bg-inner {
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            animation: logoBgSpin 6s linear infinite reverse;
+            opacity: 0.3;
+        }
+        .logo-icon { 
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: #4f46e5;
+            font-weight: 900; 
+            font-size: 22px; 
+            font-family: 'Inter', sans-serif;
+            letter-spacing: -1px;
+            z-index: 2;
+            animation: logoFloat 4s ease-in-out infinite, logoGlow 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .logo-icon:hover {
+            transform: scale(1.08);
+            animation: logoFloat 2s ease-in-out infinite, logoGlow 1.5s ease-in-out infinite;
+        }
+        .logo-text { 
+            font-size: 18px; 
+            font-weight: 700; 
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+        .sidebar-menu { padding: 0 10px; flex: 1; display: flex; flex-direction: column; gap: 1px; margin-top: 10px; }
+        .menu-item { 
+            display: flex; align-items: center; gap: 10px; 
+            padding: 10px 14px; border-radius: var(--radius-sm); 
+            cursor: pointer; color: var(--text-secondary); 
+            font-weight: 500; font-size: 12px; 
+            transition: all 0.2s ease;
+        }
+        .menu-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+        .menu-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+        .menu-item .material-symbols-rounded { font-size: 18px; }
+        .sidebar-footer { padding: 14px; font-size: 9px; color: var(--text-tertiary); text-align: center; border-top: 1px solid var(--glass-border); }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-body); }
+        header { 
+            padding: 12px 28px; display: flex; justify-content: space-between; 
+            align-items: center; background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border); 
+        }
+        .header-title h1 { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .user-profile { display: flex; align-items: center; gap: 8px; }
+        .avatar-main { 
+            width: 34px; height: 34px; border-radius: 50%; 
+            background: var(--primary-gradient); 
+            display: flex; align-items: center; justify-content: center; 
+            color: white; font-weight: 700; font-size: 13px; object-fit: cover; 
+        }
+        .greeting-text p { font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; }
+        .greeting-text h2 { font-size: 12px; font-weight: 600; }
+
+        main { flex: 1; overflow-y: auto; padding: 22px; scroll-behavior: smooth; }
+        .tab-content { display: none; max-width: 1300px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
+        .card { 
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-md); padding: 20px; 
+            border: 1px solid var(--glass-border); margin-bottom: 16px; 
+            transition: all 0.3s ease; box-shadow: var(--shadow-sm);
+        }
+        .card:hover { box-shadow: var(--shadow-md); border-color: rgba(99,102,241,0.15); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
+        .card-header h3 { font-weight: 600; font-size: 13px; }
+
+        .month-selector { display: flex; align-items: center; gap: 10px; background: var(--input-bg); padding: 6px 12px; border-radius: var(--radius-full); border: 1px solid var(--border); }
+        .month-selector button { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px; }
+        .month-selector button:hover { color: var(--primary); }
+        .month-selector span { font-weight: 600; font-size: 12px; min-width: 100px; text-align: center; color: var(--text-primary); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+        .stat-card { 
+            padding: 16px; border-radius: var(--radius-md); 
+            display: flex; flex-direction: column; gap: 6px; 
+            border: 1px solid var(--glass-border); 
+            background: var(--glass-bg); backdrop-filter: blur(16px);
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .stat-card.income-card { border-top: 2px solid var(--success); }
+        .stat-card.expense-card { border-top: 2px solid var(--danger); }
+        .balance-card { background: var(--primary-gradient); color: white; border: none; }
+        .stat-title { font-size: 10px; font-weight: 600; display: flex; align-items: center; gap: 5px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+        .balance-card .stat-title { color: rgba(255,255,255,0.85); }
+        .stat-value { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-family: var(--font-mono); }
+        .income-val { color: var(--success); }
+        .expense-val { color: var(--danger); }
+        .stat-hint { font-size: 8px; color: var(--text-tertiary); margin-top: 2px; }
+
+        .goal-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+        .goal-section:hover { border-color: rgba(99,102,241,0.15); }
+        .goal-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .goal-section-header h3 { font-size: 13px; font-weight: 600; }
+        .goal-edit-area { background: var(--input-bg); border-radius: var(--radius-sm); padding: 10px 14px; border: 1px solid var(--border); margin-bottom: 10px; }
+        .goal-edit-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+        .goal-edit-row label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+        .goal-edit-row input { width: 140px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); font-size: 13px; font-family: var(--font-mono); text-align: right; }
+        .goal-edit-row .btn-save-goal { padding: 8px 14px; font-size: 11px; border-radius: var(--radius-sm); background: var(--primary-gradient); color: white; border: none; cursor: pointer; font-weight: 600; }
+        .goal-edit-row .btn-save-goal:hover { opacity: 0.9; }
+        .goal-progress-area { display: flex; align-items: center; gap: 12px; }
+        .goal-bar-bg { flex: 1; height: 8px; background: var(--input-bg); border-radius: var(--radius-full); overflow: hidden; }
+        .goal-bar-fill { height: 100%; background: var(--success); border-radius: var(--radius-full); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+        .goal-percent-badge { font-size: 12px; font-weight: 700; font-family: var(--font-mono); color: var(--success); min-width: 40px; text-align: right; }
+        .goal-info-text { font-size: 10px; color: var(--text-tertiary); margin-top: 6px; display: flex; justify-content: space-between; }
+
+        .transaction-list { display: flex; flex-direction: column; gap: 3px; max-height: 320px; overflow-y: auto; }
+        .transaction-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 10px 14px; background: var(--input-bg); 
+            border: 1px solid transparent; border-radius: var(--radius-sm); 
+            transition: all 0.2s ease;
+        }
+        .transaction-item:hover { border-color: var(--primary-light); }
+        .transaction-info { display: flex; gap: 10px; align-items: center; }
+        .transaction-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .icon-inc { background: var(--success-light); color: var(--success); }
+        .icon-exp { background: var(--danger-light); color: var(--danger); }
+        .icon-pen { background: var(--warning-light); color: var(--warning); }
+        .status-badge { padding: 2px 6px; border-radius: var(--radius-full); font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer; }
+        .badge-paid { background: var(--success-light); color: var(--success); }
+        .badge-pending { background: var(--warning-light); color: var(--warning); }
+
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 140px; }
+        label { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--input-bg); color: var(--text-primary); font-size: 12px; outline: none; transition: all 0.3s; color-scheme: dark; font-family: var(--font-primary); }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+        textarea { resize: vertical; min-height: 80px; }
+        
+        .btn { padding: 9px 16px; border-radius: var(--radius-sm); border: none; font-weight: 600; cursor: pointer; display: flex; gap: 5px; align-items: center; font-size: 11px; transition: all 0.2s ease; }
+        .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn-primary { background: var(--primary-gradient); color: white; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #34d399); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; }
+        .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-outline:hover { background: var(--surface-hover); }
+        .btn-reset { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+        .btn-icon-small { background: var(--surface-hover); color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+        .btn-icon-small:hover { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .employee-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+        .employee-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-bg); cursor: pointer; transition: all 0.3s ease; }
+        .employee-card:hover { transform: translateY(-1px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+        .employee-header { display: flex; align-items: center; gap: 8px; }
+        .employee-avatar { width: 38px; height: 38px; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; object-fit: cover; }
+
+        .photo-upload-container { display: flex; align-items: center; gap: 10px; }
+        .photo-upload { position: relative; width: 60px; height: 60px; border-radius: 50%; background: var(--input-bg); border: 2px dashed var(--border); display: flex; justify-content: center; align-items: center; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+        .photo-upload:hover { border-color: var(--primary); }
+        .photo-upload img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-upload input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+        .chart-container { position: relative; height: 260px; width: 100%; }
+        .employee-chart-container { position: relative; height: 340px; width: 100%; }
+        .dashboard-top-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+        .report-card { background: var(--glass-bg); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 12px; transition: all 0.3s; }
+        .report-card:hover { border-color: rgba(99,102,241,0.15); }
+        .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .report-date { font-size: 11px; color: var(--primary); font-weight: 600; font-family: var(--font-mono); }
+        .report-text { font-size: 13px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 8px; white-space: pre-wrap; }
+        .report-tag { display: inline-block; padding: 3px 10px; border-radius: var(--radius-full); font-size: 9px; font-weight: 700; text-transform: uppercase; background: var(--primary-light); color: var(--primary); margin-right: 4px; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; max-width: 540px; width: 90%; max-height: 65vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .modal-close { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; }
+
+        .color-dot { width: 18px; height: 18px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+        .color-dot:hover { transform: scale(1.2); }
+        .color-dot.selected { border-color: white; box-shadow: 0 0 6px currentColor; }
+
+        .toggle-switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); transition: 0.3s; border-radius: 34px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: white; transition: 0.3s; border-radius: 50%; }
+        input:checked + .toggle-slider { background: var(--primary); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 6px; background: var(--input-bg); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+        .setting-row span { font-size: 11px; font-weight: 500; }
+
+        /* MODO MOBILE */
+        .mode-mobile .sidebar { width: 60px; }
+        .mode-mobile .logo-text { display: none; }
+        .mode-mobile .menu-item span:not(.material-symbols-rounded) { display: none; }
+        .mode-mobile .menu-item { justify-content: center; padding: 10px; }
+        .mode-mobile .sidebar-header { justify-content: center; padding: 16px 8px; }
+        .mode-mobile .sidebar-footer { display: none; }
+        .mode-mobile .stats-grid { grid-template-columns: 1fr; }
+        .mode-mobile .dashboard-top-grid { grid-template-columns: 1fr; }
+        .mode-mobile .settings-grid { grid-template-columns: 1fr; }
+        .mode-mobile main { padding: 12px; }
+        .mode-mobile header { padding: 10px 16px; }
+        .mode-mobile .header-title h1 { font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon-wrap">
+                <div class="logo-bg"></div>
+                <div class="logo-bg-inner"></div>
+                <div class="logo-icon">L</div>
+            </div>
+            <div class="logo-text">LighDashboard</div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-item active" onclick="switchTab('dashboard', this, 'Visão Geral')">
+                <span class="material-symbols-rounded">dashboard</span> Dashboard
+            </div>
+            <div class="menu-item" onclick="switchTab('incomes', this, 'Entradas')">
+                <span class="material-symbols-rounded">payments</span> Entradas
+            </div>
+            <div class="menu-item" onclick="switchTab('employees', this, 'Funcionários')">
+                <span class="material-symbols-rounded">groups</span> Funcionários
+            </div>
+            <div class="menu-item" onclick="switchTab('reports', this, 'Relatórios')">
+                <span class="material-symbols-rounded">description</span> Relatórios
+            </div>
+            <div class="menu-item" onclick="switchTab('settings', this, 'Configurações')">
+                <span class="material-symbols-rounded">settings</span> Configurações
+            </div>
+        </nav>
+        <div class="sidebar-footer">&copy; 2026 LighDashboard</div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header>
+            <div class="header-title"><h1 id="page-title">Visão Geral</h1></div>
+            <div class="user-profile">
+                <div class="greeting-text"><p>Olá,</p><h2 id="header-username">Usuário</h2></div>
+                <img class="avatar-main" id="header-avatar" alt="Avatar">
+            </div>
+        </header>
+
+        <main id="main-scroll">
+            <!-- DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content active animate-fade">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                    <h2 style="font-size:14px;font-weight:600;">Resumo Financeiro</h2>
+                    <div class="month-selector">
+                        <button onclick="changeMonth(-1)"><span class="material-symbols-rounded">chevron_left</span></button>
+                        <span id="current-month-display">Maio 2026</span>
+                        <button onclick="changeMonth(1)"><span class="material-symbols-rounded">chevron_right</span></button>
+                    </div>
+                </div>
+                <div id="dash-dynamic-content">
+                    <div class="goal-section">
+                        <div class="goal-section-header"><h3>🎯 Meta de Lucro Mensal</h3><span style="font-size:10px;color:var(--text-tertiary);" id="goal-month-label">Maio 2026</span></div>
+                        <div class="goal-edit-area"><div class="goal-edit-row"><label>Definir meta:</label><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:14px;color:var(--text-secondary);">R$</span><input type="number" id="goal-input-month" placeholder="0,00" step="100" onkeypress="if(event.key==='Enter')saveMonthlyGoal()"><button class="btn-save-goal" onclick="saveMonthlyGoal()">Salvar</button></div></div></div>
+                        <div class="goal-progress-area"><div class="goal-bar-bg"><div class="goal-bar-fill" id="goal-fill" style="width:0%;"></div></div><span class="goal-percent-badge" id="goal-percent-badge">0%</span></div>
+                        <div class="goal-info-text"><span>Meta: <strong id="goal-target-display">R$ 0,00</strong></span><span>Atual: <strong id="goal-current-display">R$ 0,00</strong></span><span>Faltam: <strong id="goal-remaining-display">R$ 0,00</strong></span></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card income-card" onclick="showExtract('income')"><div class="stat-title"><span class="material-symbols-rounded" style="font-size:18px;">trending_up</span> Receitas</div><div class="stat-value income-val" id="dash-income">R$ 0,00</div><div class="stat-hint">Clique para detalhes</div></div>
+                        <div class="stat-card expense-card" onclick="showExtract('expense')"><div class="stat-title"><span class="material-symbols-rounded" style="font-size:18px;">payments</span> Pagamentos</div><div class="stat-value expense-val" id="dash-expense">R$ 0,00</div><div class="stat-hint">Clique para detalhes</div></div>
+                        <div class="stat-card balance-card" onclick="showExtract('balance')"><div class="stat-title"><span class="material-symbols-rounded" style="font-size:18px;">account_balance_wallet</span> Caixa</div><div class="stat-value" id="dash-balance">R$ 0,00</div><div class="stat-hint" style="color:rgba(255,255,255,0.7);">Clique para detalhes</div></div>
+                    </div>
+                    <div class="dashboard-top-grid">
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h3>Balanço do Mês</h3><button class="btn btn-outline" style="padding:5px 10px;font-size:10px;height:28px;" onclick="toggleFinanceChart()"><span class="material-symbols-rounded" style="font-size:14px;">swap_horiz</span></button></div><div class="chart-container"><canvas id="financeChart"></canvas></div></div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h3>Últimas Movimentações</h3></div><div class="transaction-list" id="list-transactions-dash"></div></div>
+                    </div>
+                    <div class="card" style="margin-top:16px;"><div class="card-header"><h3>Fluxo por Funcionário</h3><button class="btn btn-outline" style="padding:5px 10px;font-size:10px;height:28px;" onclick="toggleEmployeeChart()"><span class="material-symbols-rounded" style="font-size:14px;">swap_horiz</span></button></div><div class="employee-chart-container"><canvas id="employeeChart"></canvas></div></div>
+                </div>
+            </div>
+
+            <!-- ENTRADAS -->
+            <div id="tab-incomes" class="tab-content animate-fade">
+                <div class="card"><div class="card-header"><h3>Lançar Nova Receita</h3></div><div class="form-row"><div class="form-group"><label>Descrição</label><input type="text" id="inc-desc" placeholder="Ex: Venda, Contrato..."></div><div class="form-group" style="flex:0.5;"><label>Valor (R$)</label><input type="number" id="inc-val" placeholder="0.00" step="0.01"></div><div class="form-group" style="flex:0.5;"><label>Data</label><input type="date" id="inc-date"></div><div class="form-group" style="flex:auto;"><button class="btn btn-success" style="height:42px;width:100%;" onclick="saveTransaction()">Lançar</button></div></div></div>
+                <div class="card"><div class="card-header"><h3>Histórico</h3><span style="font-size:10px;" id="total-incomes-display">Total: R$ 0,00</span></div><div class="transaction-list" id="list-transactions-full"></div></div>
+            </div>
+
+            <!-- FUNCIONÁRIOS -->
+            <div id="tab-employees" class="tab-content animate-fade">
+                <div id="emp-list-view">
+                    <div class="card"><div class="card-header"><h3>Cadastrar Funcionário</h3></div><div class="form-row" style="align-items:center;"><div class="photo-upload-container"><div class="photo-upload"><span class="material-symbols-rounded" style="font-size:20px;color:var(--text-tertiary);">add_a_photo</span><img id="prev-emp" style="display:none"><input type="file" id="emp-photo-input" accept="image/*" onchange="previewImg(this,'prev-emp','emp')"></div></div><div class="form-group" style="flex:2;"><label>Nome</label><input type="text" id="emp-name" placeholder="Nome"></div><div class="form-group" style="display:flex;gap:6px;"><button class="btn btn-primary" style="height:42px;" onclick="saveEmployee()">Cadastrar</button><button class="btn btn-outline" style="height:42px;width:42px;padding:0;" onclick="removePhoto('emp')"><span class="material-symbols-rounded">delete</span></button></div></div></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="font-size:14px;color:var(--text-secondary);">Equipe</h3><span style="font-size:10px;" id="total-employees-display">0</span></div>
+                    <div id="list-employees" class="employee-list"></div>
+                </div>
+                <div id="emp-detail-view" style="display:none;">
+                    <button class="btn btn-outline" style="margin-bottom:14px;" onclick="closeEmployeeProfile()"><span class="material-symbols-rounded">arrow_back</span> Voltar</button>
+                    <div class="card" style="display:flex;gap:14px;align-items:center;"><img id="detail-emp-avatar" class="employee-avatar" style="width:60px;height:60px;"><div><h2 id="detail-emp-name" style="font-size:18px;"></h2><div style="color:var(--success);font-weight:600;font-size:12px;">Total: <span id="detail-emp-total">R$ 0,00</span></div></div><button class="btn btn-outline" style="margin-left:auto;color:var(--danger);border-color:var(--danger);" onclick="deleteEmployeeFromProfile()">Excluir</button></div>
+                    <div class="card"><div class="card-header"><h3>Meta - <span id="emp-meta-month-name"></span></h3></div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><input type="number" id="emp-meta-input" placeholder="Meta R$" style="width:130px;" onchange="updateEmployeeMeta()"><span style="font-size:10px;color:var(--text-tertiary);"><span id="emp-meta-percent">0%</span></span></div><div class="goal-bar-bg"><div class="goal-bar-fill" id="emp-meta-fill"></div></div></div>
+                    <div class="card"><div class="card-header"><h3>Lançar Pagamento</h3></div><div class="form-row"><div class="form-group"><input type="text" id="pay-desc" placeholder="Descrição"></div><div class="form-group" style="flex:0.5;"><input type="number" id="pay-val" placeholder="Valor"></div><div class="form-group" style="flex:0.5;"><input type="date" id="pay-date"></div><div class="form-group" style="flex:0.5;"><select id="pay-status"><option value="paid">Recebeu</option><option value="pending">Pendente</option></select></div><button class="btn btn-primary" onclick="addPayment()">Adicionar</button></div></div>
+                    <div class="card"><div class="card-header"><h3>Histórico</h3></div><div class="transaction-list" id="list-payments"></div></div>
+                </div>
+            </div>
+
+            <!-- RELATÓRIOS -->
+            <div id="tab-reports" class="tab-content animate-fade">
+                <div class="card"><div class="card-header"><h3>📝 Escrever Relatório Diário</h3></div>
+                    <div class="form-row"><div class="form-group"><label>Data</label><input type="date" id="report-date"></div></div>
+                    <div class="form-row"><div class="form-group"><label>Título</label><input type="text" id="report-title" placeholder="Título"></div></div>
+                    <div class="form-row"><div class="form-group"><label>Conteúdo</label><textarea id="report-content" rows="4" placeholder="Escreva seu relatório..."></textarea></div></div>
+                    <div class="form-row"><div class="form-group"><label>Categoria</label><select id="report-category"><option value="geral">Geral</option><option value="financeiro">Financeiro</option><option value="funcionarios">Funcionários</option><option value="metas">Metas</option><option value="observacao">Observação</option></select></div></div>
+                    <button class="btn btn-primary" onclick="saveReport()"><span class="material-symbols-rounded">save</span> Salvar</button>
+                </div>
+                <div class="card"><div class="card-header"><h3>📚 Relatórios Salvos</h3><span style="font-size:10px;" id="total-reports-display">0</span></div><div id="list-reports" style="display:flex;flex-direction:column;gap:10px;"></div></div>
+            </div>
+
+            <!-- CONFIGURAÇÕES -->
+            <div id="tab-settings" class="tab-content animate-fade">
+                <div class="settings-grid">
+                    <div class="card"><div class="card-header"><h3>Perfil</h3></div>
+                        <div class="photo-upload-container"><div class="photo-upload" style="width:70px;height:70px;"><span class="material-symbols-rounded">add_a_photo</span><img id="prev-user" style="display:none"><input type="file" id="user-photo-input" accept="image/*" onchange="previewImg(this,'prev-user','user')"></div><button class="btn btn-outline" style="font-size:9px;" onclick="removePhoto('user')">Remover</button></div>
+                        <div style="margin-bottom:12px;"><label>Nome</label><input type="text" id="user-name-input"></div>
+                        <div class="card-header"><h3>Cores Funcionários</h3></div><div id="employee-colors-config"></div>
+                        <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="saveSettings()">Salvar</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h3>Personalização</h3></div>
+                            <div class="setting-row"><span>Tema Full Black</span><label class="toggle-switch"><input type="checkbox" id="theme-toggle" onchange="toggleTheme()"><span class="toggle-slider"></span></label></div>
+                            <div class="setting-row"><span>Modo Profissional</span><label class="toggle-switch"><input type="checkbox" id="professional-toggle" onchange="toggleProfessional()"><span class="toggle-slider"></span></label></div>
+                            <div class="setting-row"><span>Modo Vintage</span><label class="toggle-switch"><input type="checkbox" id="vintage-toggle" onchange="toggleVintage()"><span class="toggle-slider"></span></label></div>
+                            <div class="setting-row"><span>Modo Mobile</span><label class="toggle-switch"><input type="checkbox" id="mobile-toggle" onchange="toggleMobile()"><span class="toggle-slider"></span></label></div>
+                        </div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h3>Exportar</h3></div><button class="btn btn-success" style="width:100%;" onclick="exportCSV()"><span class="material-symbols-rounded">download</span> CSV</button></div>
+                        <div class="card" style="margin-bottom:0;border-color:var(--danger-light);"><div class="card-header"><h3 style="color:var(--danger);">Resetar</h3></div><button class="btn btn-reset" style="width:100%;" onclick="resetApp()"><span class="material-symbols-rounded">delete_forever</span> Apagar</button></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="extract-modal" class="modal-overlay" style="display:none;" onclick="closeExtract(event)">
+    <div class="modal-content" onclick="event.stopPropagation()"><div class="modal-header"><h3 id="extract-title"></h3><button class="modal-close" onclick="closeExtract()">&times;</button></div><div id="extract-content"></div></div>
+</div>
+
+<script>
+    let state = JSON.parse(localStorage.getItem('lighdash_v3')) || {
+        user: { name: 'Admin', photo: null },
+        monthlyGoals: {},
+        incomes: [],
+        employees: [],
+        reports: [],
+        theme: 'default',
+        professionalMode: false,
+        vintageMode: false,
+        mobileMode: false,
+        employeeColors: {}
+    };
+    const DEFAULT_COLORS = ['#10b981','#3b82f6','#ef4444','#ec4899','#6b7280','#f8fafc','#f59e0b'];
+    state.employees.forEach(e => { if(!e.payments) e.payments = []; if(!e.meta) e.meta = { monthly: {} }; });
+    if(!state.reports) state.reports = [];
+
+    let tempUserPhoto = null, tempEmpPhoto = null, viewingEmployeeId = null;
+    let currentDate = new Date(), chartMonth = currentDate.getMonth(), chartYear = currentDate.getFullYear();
+    const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    let financeChartInstance = null, employeeChartInstance = null, currentChartType = 'bar', currentEmployeeChartType = 'bar';
+
+    function getTodayString() { return new Date().toISOString().split('T')[0]; }
+    function getMonthKey() { return `${chartYear}-${chartMonth}`; }
+    document.getElementById('inc-date').value = getTodayString();
+    document.getElementById('pay-date').value = getTodayString();
+    document.getElementById('report-date').value = getTodayString();
+
+    function applyAllModes() {
+        document.body.classList.toggle('theme-full-black', state.theme === 'full-black');
+        document.body.classList.toggle('mode-professional', state.professionalMode);
+        document.body.classList.toggle('mode-vintage', state.vintageMode);
+        document.body.classList.toggle('mode-mobile', state.mobileMode);
+        const tt=document.getElementById('theme-toggle'), pt=document.getElementById('professional-toggle'), vt=document.getElementById('vintage-toggle'), mt=document.getElementById('mobile-toggle');
+        if(tt) tt.checked = state.theme === 'full-black';
+        if(pt) pt.checked = state.professionalMode;
+        if(vt) vt.checked = state.vintageMode;
+        if(mt) mt.checked = state.mobileMode;
+        document.querySelector('.sidebar').style.width = state.mobileMode ? '60px' : '260px';
+    }
+    function toggleTheme() { state.theme = state.theme === 'full-black' ? 'default' : 'full-black'; applyAllModes(); save(); }
+    function toggleProfessional() { state.professionalMode = !state.professionalMode; applyAllModes(); save(); }
+    function toggleVintage() { state.vintageMode = !state.vintageMode; applyAllModes(); save(); }
+    function toggleMobile() { state.mobileMode = !state.mobileMode; applyAllModes(); save(); }
+    function save() { localStorage.setItem('lighdash_v3', JSON.stringify(state)); render(); }
+
+    function switchTab(id, el, title) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active','animate-fade'));
+        document.querySelectorAll('.menu-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-'+id).classList.add('active','animate-fade');
+        el.classList.add('active');
+        document.getElementById('page-title').innerText = title;
+        if(id === 'settings') {
+            document.getElementById('user-name-input').value = state.user.name;
+            const p = document.getElementById('prev-user');
+            if(state.user.photo) { p.src = state.user.photo; p.style.display = 'block'; tempUserPhoto = state.user.photo; }
+            else { p.style.display = 'none'; tempUserPhoto = null; }
+            renderColorConfig();
+        }
+        if(id !== 'employees') closeEmployeeProfile(false);
+    }
+
+    function previewImg(i, t, type) {
+        const f = i.files[0]; if(!f) return;
+        const r = new FileReader();
+        r.onload = (e) => { document.getElementById(t).src = e.target.result; document.getElementById(t).style.display = 'block'; if(type==='user') tempUserPhoto = e.target.result; if(type==='emp') tempEmpPhoto = e.target.result; };
+        r.readAsDataURL(f);
+    }
+    function removePhoto(type) {
+        if(type==='user'){ tempUserPhoto=null; document.getElementById('prev-user').style.display='none'; document.getElementById('user-photo-input').value=''; }
+        else { tempEmpPhoto=null; document.getElementById('prev-emp').style.display='none'; document.getElementById('emp-photo-input').value=''; }
+    }
+
+    function saveMonthlyGoal() { state.monthlyGoals[getMonthKey()] = parseFloat(document.getElementById('goal-input-month').value)||0; save(); }
+    function saveReport() {
+        const date = document.getElementById('report-date').value, title = document.getElementById('report-title').value || 'Sem título';
+        const content = document.getElementById('report-content').value, category = document.getElementById('report-category').value;
+        if(!date || !content) return;
+        state.reports.push({ id: Date.now(), date, title, content, category });
+        document.getElementById('report-title').value = ''; document.getElementById('report-content').value = ''; document.getElementById('report-date').value = getTodayString();
+        save();
+    }
+    function deleteReport(id) { state.reports = state.reports.filter(r => r.id !== id); save(); }
+
+    function saveSettings() {
+        state.user.name = document.getElementById('user-name-input').value || 'Admin';
+        state.user.photo = tempUserPhoto;
+        applyAllModes(); save();
+        document.querySelectorAll('.menu-item')[0].click();
+    }
+    function renderColorConfig() {
+        const c = document.getElementById('employee-colors-config');
+        c.innerHTML = state.employees.map(e => {
+            const col = state.employeeColors[e.id] || DEFAULT_COLORS[state.employees.indexOf(e)%DEFAULT_COLORS.length];
+            return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="font-size:10px;min-width:70px;">${e.name}</span><div style="display:flex;gap:3px;">${DEFAULT_COLORS.map(cl => `<div class="color-dot ${col===cl?'selected':''}" style="background:${cl};" onclick="setEmployeeColor(${e.id},'${cl}')"></div>`).join('')}</div></div>`;
+        }).join('')||'<span style="font-size:10px;color:var(--text-tertiary);">Cadastre funcionários</span>';
+    }
+    function setEmployeeColor(eid, c) { state.employeeColors[eid] = c; save(); renderColorConfig(); }
+    function getEmployeeColor(eid) { return state.employeeColors[eid] || DEFAULT_COLORS[state.employees.findIndex(e=>e.id===eid)%DEFAULT_COLORS.length]; }
+
+    function resetApp() { if(confirm("Apagar tudo?")) { localStorage.removeItem('lighdash_v3'); location.reload(); } }
+    function exportCSV() {
+        let csv = "data:text/csv;charset=utf-8,Tipo,Descricao,Valor,Data,Status\n";
+        state.incomes.forEach(i => csv += `Entrada,${i.desc},${i.val},${i.dateStr},Pago\n`);
+        state.employees.forEach(emp => emp.payments.forEach(p => csv += `Saída (${emp.name}),${p.desc},${p.val},${p.dateStr},${p.status==='paid'?'Pago':'Pendente'}\n`));
+        state.reports.forEach(r => csv += `Relatório,${r.title},0,${r.date},${r.category}\n`);
+        const a = document.createElement("a"); a.href = encodeURI(csv); a.download = "LighDashboard_Relatorio.csv"; a.click();
+    }
+
+    function saveTransaction() {
+        const d = document.getElementById('inc-desc').value||"Receita", v = parseFloat(document.getElementById('inc-val').value), ds = document.getElementById('inc-date').value;
+        if(v>0&&ds){ const [y,m,dd]=ds.split('-'); state.incomes.push({id:Date.now(),desc:d,val:v,dateStr:ds,month:parseInt(m)-1,year:parseInt(y)}); document.getElementById('inc-desc').value=''; document.getElementById('inc-val').value=''; document.getElementById('inc-date').value=getTodayString(); save(); }
+    }
+    function deleteTransaction(id) { state.incomes = state.incomes.filter(t=>t.id!==id); save(); }
+
+    function saveEmployee() {
+        const n = document.getElementById('emp-name').value;
+        if(n){ state.employees.push({id:Date.now(),name:n,photo:tempEmpPhoto,payments:[],meta:{monthly:{}}}); document.getElementById('emp-name').value=''; removePhoto('emp'); save(); }
+    }
+    function updateEmployeeMeta() {
+        if(!viewingEmployeeId) return;
+        const e = state.employees.find(x=>x.id===viewingEmployeeId);
+        if(e){ e.meta.monthly[getMonthKey()] = parseFloat(document.getElementById('emp-meta-input').value)||0; save(); }
+    }
+    function openEmployeeProfile(id) { viewingEmployeeId=id; document.getElementById('emp-list-view').style.display='none'; document.getElementById('emp-detail-view').style.display='block'; renderEmployeeProfile(); }
+    function closeEmployeeProfile(r=true) { viewingEmployeeId=null; document.getElementById('emp-detail-view').style.display='none'; document.getElementById('emp-list-view').style.display='block'; if(r) render(); }
+    function deleteEmployeeFromProfile() { if(confirm("Demitir?")){ state.employees=state.employees.filter(e=>e.id!==viewingEmployeeId); save(); closeEmployeeProfile(); } }
+    function addPayment() {
+        const d=document.getElementById('pay-desc').value||"Pagamento", v=parseFloat(document.getElementById('pay-val').value), ds=document.getElementById('pay-date').value, s=document.getElementById('pay-status').value;
+        if(v>0&&ds&&viewingEmployeeId){ const e=state.employees.find(x=>x.id===viewingEmployeeId); const [y,m,dd]=ds.split('-'); e.payments.push({id:Date.now(),desc:d,val:v,dateStr:ds,status:s,month:parseInt(m)-1,year:parseInt(y)}); document.getElementById('pay-desc').value=''; document.getElementById('pay-val').value=''; save(); }
+    }
+    function deletePayment(eid,pid) { const e=state.employees.find(x=>x.id===eid); if(e){ e.payments=e.payments.filter(p=>p.id!==pid); save(); } }
+    function togglePaymentStatus(eid,pid) { const e=state.employees.find(x=>x.id===eid); if(e){ const p=e.payments.find(x=>x.id===pid); if(p){ p.status=p.status==='paid'?'pending':'paid'; save(); } } }
+
+    function renderEmployeeProfile() {
+        if(!viewingEmployeeId) return;
+        const e=state.employees.find(x=>x.id===viewingEmployeeId);
+        if(!e) return closeEmployeeProfile();
+        document.getElementById('emp-meta-month-name').innerText = `${monthNames[chartMonth]} ${chartYear}`;
+        const av=document.getElementById('detail-emp-avatar');
+        if(e.photo){ av.src=e.photo; av.style.display='block'; } else { av.outerHTML=`<div id="detail-emp-avatar" class="employee-avatar" style="width:60px;height:60px;">${e.name[0].toUpperCase()}</div>`; }
+        document.getElementById('detail-emp-name').innerText=e.name;
+        document.getElementById('detail-emp-total').innerText='R$ '+e.payments.filter(p=>p.status==='paid').reduce((a,b)=>a+b.val,0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+        const em=e.meta?.monthly?.[getMonthKey()]||0;
+        document.getElementById('emp-meta-input').value=em||'';
+        const mp=e.payments.filter(p=>p.month===chartMonth&&p.year===chartYear&&p.status==='paid').reduce((a,b)=>a+b.val,0);
+        const met=em>0?Math.min(100,(mp/em)*100):0;
+        document.getElementById('emp-meta-fill').style.width=met+'%';
+        document.getElementById('emp-meta-percent').innerText=met.toFixed(0)+'%';
+        const ld=document.getElementById('list-payments');
+        if(e.payments.length){ ld.innerHTML=e.payments.slice().reverse().map(p=>`<div class="transaction-item"><div class="transaction-info"><div class="transaction-icon ${p.status==='paid'?'icon-inc':'icon-pen'}"><span class="material-symbols-rounded">${p.status==='paid'?'check_circle':'schedule'}</span></div><div><p style="font-weight:600;font-size:12px;">${p.desc}</p><span class="status-badge ${p.status==='paid'?'badge-paid':'badge-pending'}" onclick="togglePaymentStatus(${e.id},${p.id})">${p.status==='paid'?'Recebido':'Pendente'}</span></div></div><div style="display:flex;align-items:center;gap:8px;"><p style="font-weight:700;">R$ ${p.val.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p><button class="btn-icon-small" onclick="deletePayment(${e.id},${p.id})"><span class="material-symbols-rounded">delete</span></button></div></div>`).join(''); }
+        else ld.innerHTML='<p style="text-align:center;color:var(--text-tertiary);padding:20px;">Nenhum pagamento.</p>';
+    }
+
+    function showExtract(type) {
+        const mi=state.incomes.filter(i=>i.month===chartMonth&&i.year===chartYear);
+        let ap=[]; state.employees.forEach(emp=>emp.payments.forEach(p=>{ if(p.month===chartMonth&&p.year===chartYear&&p.status==='paid') ap.push({...p,empName:emp.name}); }));
+        let t='', it=[];
+        const ti=mi.reduce((a,b)=>a+b.val,0), te=ap.reduce((a,b)=>a+b.val,0);
+        if(type==='income'){ t='Receitas'; it=mi.map(i=>({...i,type:'inc'})); }
+        else if(type==='expense'){ t='Pagamentos'; it=ap.map(p=>({...p,type:'exp'})); }
+        else { t='Caixa'; it=[{desc:'Receitas',val:ti,type:'inc'},{desc:'Pagamentos',val:te,type:'exp'},{desc:'Saldo',val:ti-te,type:ti-te>=0?'inc':'exp'}]; }
+        document.getElementById('extract-title').innerText=t;
+        document.getElementById('extract-content').innerHTML=it.map(x=>`<div class="transaction-item" style="margin-bottom:3px;"><div class="transaction-info"><div class="transaction-icon ${x.type==='inc'?'icon-inc':'icon-exp'}"><span class="material-symbols-rounded">${x.type==='inc'?'arrow_upward':'arrow_downward'}</span></div><div><p style="font-weight:600;">${x.desc||'Sem descrição'}</p>${x.dateStr?`<p style="font-size:9px;">${x.dateStr.split('-').reverse().join('/')} ${x.empName||''}</p>`:''}</div></div><p style="font-weight:700;color:${x.type==='inc'?'var(--success)':'var(--danger)'}">${x.type==='inc'?'+':'-'} R$ ${x.val.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p></div>`).join('')||'<p style="text-align:center;">Nenhum registro.</p>';
+        document.getElementById('extract-modal').style.display='flex';
+    }
+    function closeExtract(event) { if(!event||event.target===document.getElementById('extract-modal')) document.getElementById('extract-modal').style.display='none'; }
+
+    function changeMonth(d) { chartMonth+=d; if(chartMonth>11){chartMonth=0;chartYear++;} if(chartMonth<0){chartMonth=11;chartYear--;} render(); }
+    function toggleFinanceChart() { currentChartType=currentChartType==='bar'?'doughnut':'bar'; render(); }
+    function toggleEmployeeChart() { currentEmployeeChartType=currentEmployeeChartType==='bar'?'doughnut':'bar'; render(); }
+
+    function updateFinanceChart(inc, exp) {
+        const ctx=document.getElementById('financeChart')?.getContext('2d');
+        if(!ctx) return;
+        if(financeChartInstance) financeChartInstance.destroy();
+        financeChartInstance=new Chart(ctx,{type:currentChartType,data:{labels:['Receitas','Pagamentos'],datasets:[{data:[inc,exp],backgroundColor:['#10b981','#f43f5e'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10}}}}}});
+    }
+
+    function updateEmployeeChart(mi, ap) {
+        const ctx=document.getElementById('employeeChart')?.getContext('2d');
+        if(!ctx) return;
+        if(employeeChartInstance) employeeChartInstance.destroy();
+        const ed={}; ed['Receitas']={incomes:mi.reduce((a,b)=>a+b.val,0),expenses:0,color:'#10b981'};
+        state.employees.forEach(e=>{ ed[e.name]={incomes:0,expenses:0,color:getEmployeeColor(e.id)}; });
+        ap.forEach(p=>{ if(ed[p.empName]) ed[p.empName].expenses+=p.val; });
+        const labels=Object.keys(ed);
+        if(currentEmployeeChartType==='doughnut'){
+            const dl=[],dd=[],dc=[];
+            labels.forEach(l=>{ const t=ed[l].incomes+ed[l].expenses; if(t>0){dl.push(l);dd.push(t);dc.push(ed[l].color);} });
+            employeeChartInstance=new Chart(ctx,{type:'doughnut',data:{labels:dl,datasets:[{data:dd,backgroundColor:dc}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10}}}}}});
+        } else {
+            employeeChartInstance=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Entradas',data:labels.map(l=>ed[l].incomes),backgroundColor:labels.map(l=>ed[l].color),borderRadius:6},{label:'Saídas',data:labels.map(l=>ed[l].expenses),backgroundColor:labels.map(l=>ed[l].color+'88'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10}}}},scales:{y:{beginAtZero:true,grid:{color:'#1e293b'},ticks:{color:'#94a3b8'}},x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:10}}}}}});
+        }
+    }
+
+    function render() {
+        document.getElementById('header-username').innerText=state.user.name;
+        const av=document.getElementById('header-avatar');
+        if(state.user.photo){ av.src=state.user.photo; av.style.display='block'; av.style.border='none'; }
+        else { av.outerHTML=`<div class="avatar-main" id="header-avatar">${state.user.name[0].toUpperCase()}</div>`; }
+
+        const mk=getMonthKey(), mg=state.monthlyGoals[mk]||0;
+        const mi=state.incomes.filter(i=>i.month===chartMonth&&i.year===chartYear);
+        const ti=mi.reduce((a,b)=>a+b.val,0);
+        let ap=[]; state.employees.forEach(emp=>emp.payments.forEach(p=>{ if(p.month===chartMonth&&p.year===chartYear&&p.status==='paid') ap.push({...p,empName:emp.name}); }));
+        const te=ap.reduce((a,b)=>a+b.val,0), bal=ti-te;
+
+        document.getElementById('current-month-display').innerText=`${monthNames[chartMonth]} ${chartYear}`;
+        document.getElementById('goal-month-label').innerText=`${monthNames[chartMonth]} ${chartYear}`;
+        document.getElementById('goal-input-month').value=mg||'';
+        document.getElementById('dash-income').innerText='R$ '+ti.toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('dash-expense').innerText='R$ '+te.toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('dash-balance').innerText='R$ '+bal.toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('total-incomes-display').innerText='Total: R$ '+state.incomes.reduce((a,b)=>a+b.val,0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('total-employees-display').innerText=state.employees.length+' funcionário(s)';
+        document.getElementById('total-reports-display').innerText=state.reports.length+' relatório(s)';
+
+        let gp=mg>0?(bal/mg)*100:0; gp=Math.max(0,Math.min(100,gp));
+        document.getElementById('goal-fill').style.width=gp+'%';
+        document.getElementById('goal-fill').style.backgroundColor=bal<0?'var(--danger)':'var(--success)';
+        document.getElementById('goal-percent-badge').innerText=gp.toFixed(0)+'%';
+        document.getElementById('goal-percent-badge').style.color=bal<0?'var(--danger)':'var(--success)';
+        document.getElementById('goal-target-display').innerText='R$ '+mg.toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('goal-current-display').innerText='R$ '+bal.toLocaleString('pt-BR',{minimumFractionDigits:2});
+        document.getElementById('goal-remaining-display').innerText='R$ '+Math.max(0,mg-bal).toLocaleString('pt-BR',{minimumFractionDigits:2});
+
+        updateFinanceChart(ti,te);
+        updateEmployeeChart(mi,ap);
+
+        const mx=[...mi.map(i=>({...i,type:'inc'})),...ap.map(p=>({...p,type:'exp'}))].sort((a,b)=>b.id-a.id);
+        document.getElementById('list-transactions-dash').innerHTML=mx.length?mx.slice(0,8).map(t=>`<div class="transaction-item"><div class="transaction-info"><div class="transaction-icon ${t.type==='inc'?'icon-inc':'icon-exp'}"><span class="material-symbols-rounded">${t.type==='inc'?'arrow_upward':'arrow_downward'}</span></div><div><p style="font-weight:600;font-size:11px;">${t.desc}</p><p style="font-size:8px;">${t.dateStr.split('-').reverse().join('/')} ${t.empName||''}</p></div></div><p style="font-weight:700;font-size:12px;color:${t.type==='inc'?'var(--success)':'var(--danger)'}">${t.type==='inc'?'+':'-'} R$ ${t.val.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p></div>`).join(''):'<p style="text-align:center;color:var(--text-tertiary);padding:20px;">Sem movimentações.</p>';
+
+        document.getElementById('list-transactions-full').innerHTML=state.incomes.length?state.incomes.slice().reverse().map(t=>`<div class="transaction-item"><div class="transaction-info"><div class="transaction-icon icon-inc"><span class="material-symbols-rounded">arrow_upward</span></div><div><p style="font-weight:600;">${t.desc}</p><p style="font-size:9px;">${t.dateStr.split('-').reverse().join('/')}</p></div></div><div style="display:flex;align-items:center;gap:8px;"><p style="font-weight:700;color:var(--success)">+ R$ ${t.val.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p><button class="btn-icon-small" onclick="deleteTransaction(${t.id})"><span class="material-symbols-rounded">delete</span></button></div></div>`).join(''):'<p style="text-align:center;color:var(--text-tertiary);padding:20px;">Nenhuma entrada.</p>';
+
+        document.getElementById('list-employees').innerHTML=state.employees.length?state.employees.map(e=>{const t=e.payments.filter(p=>p.status==='paid').reduce((a,b)=>a+b.val,0);const pd=e.payments.filter(p=>p.status==='pending').reduce((a,b)=>a+b.val,0);const em=e.meta?.monthly?.[mk]||0;const mp=e.payments.filter(p=>p.month===chartMonth&&p.year===chartYear&&p.status==='paid').reduce((a,b)=>a+b.val,0);const met=em>0?Math.min(100,(mp/em)*100):0;return`<div class="employee-card" onclick="openEmployeeProfile(${e.id})"><div class="employee-header">${e.photo?`<img src="${e.photo}" class="employee-avatar">`:`<div class="employee-avatar">${e.name[0].toUpperCase()}</div>`}<div><div style="font-weight:600;">${e.name}</div><div style="font-size:10px;color:var(--success);">R$ ${t.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div></div></div>${em>0?`<div><div style="display:flex;justify-content:space-between;font-size:8px;"><span>Meta: R$ ${em.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span><span>${met.toFixed(0)}%</span></div><div class="goal-bar-bg" style="height:3px;"><div class="goal-bar-fill" style="width:${met}%;"></div></div></div>`:''}${pd>0?`<div style="font-size:10px;color:var(--warning);">⏳ R$ ${pd.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>`:''}</div>`;}).join(''):'<p style="color:var(--text-tertiary);">Nenhum funcionário.</p>';
+
+        document.getElementById('list-reports').innerHTML=state.reports.length?state.reports.slice().reverse().map(r=>`<div class="report-card"><div class="report-header"><div><span class="report-date">${r.date.split('-').reverse().join('/')}</span><span class="report-tag">${r.category}</span></div><button class="btn-icon-small" onclick="deleteReport(${r.id})"><span class="material-symbols-rounded">delete</span></button></div><h4 style="font-size:14px;margin-bottom:6px;">${r.title}</h4><p class="report-text">${r.content}</p></div>`).join(''):'<p style="text-align:center;color:var(--text-tertiary);padding:20px;">Nenhum relatório.</p>';
+
+        if(viewingEmployeeId) renderEmployeeProfile();
+    }
+
+    window.onload = function() { applyAllModes(); render(); };
+</script>
+</body>
+</html>
